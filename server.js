@@ -52,7 +52,7 @@ function refresh(s){
   })().finally(()=>refreshing.delete(s.id)));
   return refreshing.get(s.id);
 }
-const RPC=new Set(['get_avatar_catalog','sync_pull_profiles','sync_pull_watch_progress','sync_pull_watched_items','sync_push_watched_items','sync_delete_watched_items','sync_push_watch_progress','sync_delete_watch_progress']);
+const RPC=new Set(['sync_pull_library','sync_push_library_items','sync_delete_library_items','get_avatar_catalog','sync_pull_profiles','sync_pull_watch_progress','sync_pull_watched_items','sync_push_watched_items','sync_delete_watched_items','sync_push_watch_progress','sync_delete_watch_progress']);
 const userKey=a=>sha(a.backend+'|'+(a.userId||a.email));
 
 async function api(req,res,url,body){
@@ -103,6 +103,8 @@ http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://x');
     if(url.pathname==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fs.readFileSync(__dirname+'/public/index.html'))}
+    const asset={'/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png'}[url.pathname];
+    if(asset){res.setHeader('Content-Type',asset);return res.end(fs.readFileSync(__dirname+'/public'+url.pathname))}
     if(!url.pathname.startsWith('/api/'))throw fail(404,'Not found');
     const chunks=[];let n=0;
     for await(const c of req){n+=c.length;if(n>2e6)throw fail(413,'Too large');chunks.push(c)}

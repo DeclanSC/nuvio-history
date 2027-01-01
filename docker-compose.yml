@@ -1,7 +1,6 @@
 services:
   nuvio-history:
-    build: .
-    image: nuvio-history
+    image: ghcr.io/declansc/nuvio-history:latest
     container_name: nuvio-history
     ports: ["${HOST_PORT:-8080}:8080"]
     env_file: .env
