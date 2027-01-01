@@ -14,7 +14,7 @@ Self-hosted web app to view, edit and export your Nuvio watch history and progre
 
 ## Requirements
 - Docker with Docker Compose
-- A Nuvio account and your Nuvio server URL
+- A Nuvio account
 
 ## Install
 ```sh
@@ -27,7 +27,7 @@ docker compose up -d --build
 Open `http://<host-ip>:8080`.
 
 1. Enter the admin password (if enabled).
-2. Enter your Nuvio server URL, email and password.
+2. Enter your Nuvio email and password. The official server is used by default; tick **Use a self-hosted server** to enter your own URL.
 3. If asked, enter the server's publishable key.
 4. Optional: add a TMDB API key in the menu.
 
@@ -36,7 +36,7 @@ Open `http://<host-ip>:8080`.
 |---|---|---|
 | `ADMIN_ENABLED` | `true` | `false` removes the admin password screen |
 | `ADMIN_PASSWORD` | none | Required when admin is enabled, 10+ characters |
-| `NUVIO_SERVER` | none | Locks sign-in to one server. Required when admin is disabled |
+| `NUVIO_SERVER` | none | Locks sign-in to one server. With admin disabled, defaults to the official server |
 | `COOKIE_SECURE` | `false` | Set `true` when served over HTTPS |
 
 Apply changes with `docker compose up -d`.
@@ -77,6 +77,6 @@ Check logs: `docker compose logs -f`
 
 | Problem | Fix |
 |---|---|
-| Container keeps restarting | Check `ADMIN_PASSWORD` length, or set `NUVIO_SERVER` if admin is disabled |
+| Container keeps restarting | Check `ADMIN_PASSWORD` length |
 | Sign-in loops back to the login screen over HTTP | Set `COOKIE_SECURE=false` |
 | Can't reach a Nuvio server on the same host | Use the host's LAN IP, not `localhost` |

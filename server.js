@@ -1,9 +1,10 @@
 const http=require('http'),fs=require('fs'),crypto=require('crypto');
 const {DatabaseSync}=require('node:sqlite');
 const E=process.env,DIR=E.DATA_DIR||'/data',ADMIN=E.ADMIN_ENABLED!=='false';
-const LOCK=E.NUVIO_SERVER?new URL(E.NUVIO_SERVER).origin:'';
+const OFFICIAL='https://api.nuvio.tv';
+// With admin off, sign-in is limited to one server
+const LOCK=E.NUVIO_SERVER?new URL(E.NUVIO_SERVER).origin:ADMIN?'':OFFICIAL;
 if(ADMIN&&(E.ADMIN_PASSWORD||'').length<10)throw new Error('ADMIN_PASSWORD must be at least 10 characters (or set ADMIN_ENABLED=false)');
-if(!ADMIN&&!LOCK)throw new Error('Set NUVIO_SERVER when ADMIN_ENABLED=false');
 const keyFile=DIR+'/secret.key';
 if(!fs.existsSync(keyFile))fs.writeFileSync(keyFile,crypto.randomBytes(32),{mode:0o600});
 const KEY=fs.readFileSync(keyFile);
@@ -51,7 +52,7 @@ function refresh(s){
   })().finally(()=>refreshing.delete(s.id)));
   return refreshing.get(s.id);
 }
-const RPC=new Set(['sync_pull_profiles','sync_pull_watch_progress','sync_pull_watched_items','sync_push_watched_items','sync_delete_watched_items','sync_push_watch_progress','sync_delete_watch_progress']);
+const RPC=new Set(['get_avatar_catalog','sync_pull_profiles','sync_pull_watch_progress','sync_pull_watched_items','sync_push_watched_items','sync_delete_watched_items','sync_push_watch_progress','sync_delete_watch_progress']);
 const userKey=a=>sha(a.backend+'|'+(a.userId||a.email));
 
 async function api(req,res,url,body){
@@ -59,7 +60,7 @@ async function api(req,res,url,body){
   const adminOk=!ADMIN||!!s?.data.admin,p=url.pathname;
   if(p==='/api/status'){
     const a=adminOk&&s?.data.auth,row=a&&db.prepare('SELECT data FROM state WHERE user=?').get(userKey(a));
-    return {adminOk,locked:!!LOCK,signedIn:!!a,email:a?.email,server:a?.server||LOCK,state:row?open(row.data):{}};
+    return {adminOk,locked:!!LOCK,signedIn:!!a,email:a?.email,server:a?.server||LOCK,avatarBase:a?a.backend+'/storage/v1/object/public/avatars/':'',state:row?open(row.data):{}};
   }
   if(req.method!=='POST'||req.headers['x-app']!=='1')throw fail(403,'Forbidden');
   if(p==='/api/admin'){
@@ -70,7 +71,7 @@ async function api(req,res,url,body){
   if(!adminOk)throw fail(401,'Admin sign-in required');
   if(p==='/api/login'){
     limit(req);
-    let server;try{const u=String(body.server||'');server=LOCK||new URL(/^https?:\/\//i.test(u)?u:'https://'+u).origin}catch{throw fail(400,'Invalid server URL')}
+    let server;try{const u=String(body.server||OFFICIAL);server=LOCK||new URL(/^https?:\/\//i.test(u)?u:'https://'+u).origin}catch{throw fail(400,'Invalid server URL')}
     const j=await fetch(server+'/.well-known/nuvio',{signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).catch(()=>null);
     const key=j?.publishable_key||body.key;
     if(!key)throw fail(400,'Enter the publishable key for this server',{needKey:true});
