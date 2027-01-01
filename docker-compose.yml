@@ -3,7 +3,7 @@ services:
     build: .
     image: nuvio-history
     container_name: nuvio-history
-    ports: ["8080:8080"]
+    ports: ["${HOST_PORT:-8080}:8080"]
     env_file: .env
     volumes: ["data:/data"]
     read_only: true
