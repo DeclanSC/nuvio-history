@@ -8,6 +8,7 @@ Self-hosted web app to view, edit and export your Nuvio watch history and progre
 - Sign in with your Nuvio account
 - Watched, progress, titles, library and stats views
 - Add or remove library titles, with search
+- View one profile or all profiles combined
 - Mark episodes or whole seasons watched or unwatched
 - Installable to your home screen
 - Add, edit, bulk-change and delete entries; CSV export
